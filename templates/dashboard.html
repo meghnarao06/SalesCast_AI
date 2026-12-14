@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Main Dashboard{% endblock %}
+{% block page_heading %}Executive Sales Dashboard{% endblock %}
+{% block page_subtitle %}
+    Historical retail intelligence ({{ data.kpis.date_min }} to {{ data.kpis.date_max }}) &middot; INR (₹) Crores/Lakhs format
+{% endblock %}
+
+{% block content %}
+<!-- Row 1: 6 Live KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Total Sales Volume</div>
+                <div class="kpi-value">{{ data.kpis.total_sales_fmt }}</div>
+                <p class="kpi-note">{{ data.kpis.total_records_fmt }} store-category records</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Average Daily Sales</div>
+                <div class="kpi-value">{{ data.kpis.avg_daily_sales_fmt }}</div>
+                <p class="kpi-note">Across {{ data.kpis.unique_dates }} recorded trading days</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-calendar3"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Active Retail Network</div>
+                <div class="kpi-value">{{ data.kpis.num_stores }} Stores</div>
+                <p class="kpi-note">{{ data.kpis.num_cities }} cities &middot; {{ data.kpis.num_families }} product families</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-shop"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Best Product Category</div>
+                <div class="kpi-value" style="font-size: 1.4rem;">{{ data.kpis.best_category }}</div>
+                <p class="kpi-note">{{ data.kpis.best_category_share }}% of total historical sales</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-award"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">YoY Sales Growth (YTD)</div>
+                <div class="kpi-value">
+                    {% if data.kpis.yoy_growth_pct >= 0 %}+{% endif %}{{ data.kpis.yoy_growth_pct }}%
+                </div>
+                <p class="kpi-note">Jan 1 – Aug 15 (2017 vs. 2016)</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-graph-up"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Best Forecast Model</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ data.kpis.best_model_name }}</div>
+                <p class="kpi-note">
+                    Validation WAPE: <strong>{{ data.kpis.best_model_wape }}%</strong> &middot; MAE: {{ data.kpis.best_model_mae }}
+                </p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-cpu-fill"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Monthly Sales Trend + Top Categories -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                    <h2 class="section-heading">Monthly Sales Trend (2013 – Jul 2017)</h2>
+                    <p class="page-subtitle">Hover over points to inspect monthly demand; partial Aug 2017 excluded</p>
+                </div>
+            </div>
+            <div>{{ data.monthly_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 8 Product Categories</h2>
+            <p class="page-subtitle mb-2">Cumulative historical sales volume by family</p>
+            <div>{{ data.category_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Weekly Demand Pattern + Top Stores + Key Insights -->
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Average Daily Sales by Weekday</h2>
+            <p class="page-subtitle mb-2">Weekend peak days highlighted in royal navy</p>
+            <div>{{ data.weekday_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 5 Performing Stores</h2>
+            <p class="page-subtitle mb-3">Highest cumulative retail volume</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted">
+                            <th>Store</th>
+                            <th>City</th>
+                            <th>Type</th>
+                            <th class="text-end">Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for store in data.top_stores %}
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--primary);">Store {{ store.store_nbr }}</td>
+                            <td>{{ store.city }}</td>
+                            <td><span class="badge" style="background-color: var(--background); color: var(--primary);">{{ store.store_type }}</span></td>
+                            <td class="text-end fw-semibold">{{ store.total_sales_fmt }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-3">
+        <div class="ocean-card">
+            <h2 class="section-heading">Key Business Insights</h2>
+            <p class="page-subtitle mb-3">Automated findings from history</p>
+            <div class="d-flex flex-column gap-2 small">
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">Peak Month:</strong>
+                    {{ data.insights.peak_month }} ({{ data.insights.peak_month_fmt }} sales)
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">Busiest Day:</strong>
+                    {{ data.insights.busiest_day }} ({{ data.insights.busiest_day_fmt }}/day vs. quietest {{ data.insights.quietest_day }})
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">Holiday Boost:</strong>
+                    National holidays average <strong>+{{ data.insights.holiday_lift_pct }}%</strong> higher daily sales
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">Promotion Signal:</strong>
+                    Promoted category rows average <strong>+{{ data.insights.promo_lift_pct }}%</strong> higher volume
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

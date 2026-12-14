@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Reports &amp; Exports{% endblock %}
+{% block page_heading %}Reports &amp; Business Exports{% endblock %}
+{% block page_subtitle %}
+    Download formatted Excel workbooks, executive PDF briefings &amp; high-resolution Ocean Breeze charts &middot; INR (₹)
+{% endblock %}
+
+{% block content %}
+<!-- Row 1: Executive Analytics Workbook + Custom Forecast Report Builder -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Full Analytics Excel Workbook -->
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card d-flex flex-column justify-content-between" style="border-top: 3px solid var(--primary);">
+            <div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h2 class="section-heading">Full Retail Analytics Workbook</h2>
+                        <p class="page-subtitle">4-sheet styled Excel (.xlsx) report</p>
+                    </div>
+                    <div class="kpi-icon-badge"><i class="bi bi-file-earmark-excel"></i></div>
+                </div>
+
+                <ul class="small text-muted ps-3 mb-4">
+                    <li class="mb-1"><strong>Sheet 1 — Executive Summary:</strong> All KPIs, YoY growth, peak month &amp; promo lift in INR (₹)</li>
+                    <li class="mb-1"><strong>Sheet 2 — Model Benchmarks:</strong> XGBoost, Random Forest, Linear Regression &amp; Lag-7 Naive metrics</li>
+                    <li class="mb-1"><strong>Sheet 3 — Product ABC Matrix:</strong> All 33 product families with Tier A/B/C &amp; weekend lift</li>
+                    <li><strong>Sheet 4 — Top Stores:</strong> Top 10 highest-performing retail locations</li>
+                </ul>
+            </div>
+
+            <a href="{{ url_for('download_analytics_excel') }}" class="btn btn-ocean-primary w-100">
+                <i class="bi bi-download me-1"></i>Download Full Analytics Excel (.xlsx)
+            </a>
+        </div>
+    </div>
+
+    <!-- Card 2: Custom AI Forecast Report Builder (Excel + PDF) -->
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card" style="border-top: 3px solid var(--secondary);">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h2 class="section-heading">Custom AI Forecast &amp; Executive PDF Generator</h2>
+                    <p class="page-subtitle">
+                        Choose a store, product category &amp; horizon to export a live XGBoost report
+                    </p>
+                </div>
+                <div class="kpi-icon-badge"><i class="bi bi-file-earmark-pdf"></i></div>
+            </div>
+
+            <form method="POST" class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="store_nbr" class="form-label small fw-semibold" style="color: var(--primary);">
+                        Select Store
+                    </label>
+                    <select name="store_nbr" id="store_nbr" class="form-select">
+                        {% for s in store_options %}
+                        <option value="{{ s.store_nbr }}" {% if s.store_nbr == 44 %}selected{% endif %}>
+                            {{ s.label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="family" class="form-label small fw-semibold" style="color: var(--primary);">
+                        Product Category
+                    </label>
+                    <select name="family" id="family" class="form-select">
+                        {% for fam in family_options %}
+                        <option value="{{ fam }}" {% if fam == 'GROCERY I' %}selected{% endif %}>
+                            {{ fam }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-6">
+                    <label for="horizon" class="form-label small fw-semibold" style="color: var(--primary);">
+                        Forecast Horizon
+                    </label>
+                    <select name="horizon" id="horizon" class="form-select">
+                        <option value="7">7 Days (1 Week)</option>
+                        <option value="14" selected>14 Days (2 Weeks)</option>
+                        <option value="30">30 Days (1 Month)</option>
+                        <option value="60">60 Days (2 Months)</option>
+                    </select>
+                </div>
+
+                <div class="col-6">
+                    <label for="promo_mode" class="form-label small fw-semibold" style="color: var(--primary);">
+                        Promotion Scenario
+                    </label>
+                    <select name="promo_mode" id="promo_mode" class="form-select">
+                        <option value="normal" selected>Normal Recent Avg</option>
+                        <option value="none">No Promotions</option>
+                        <option value="boosted">Boosted (+50%)</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 d-grid">
+                    <button type="submit" formaction="{{ url_for('download_forecast_excel') }}" class="btn btn-ocean-secondary">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Forecast Excel (.xlsx)
+                    </button>
+                </div>
+                <div class="col-12 col-sm-6 d-grid">
+                    <button type="submit" formaction="{{ url_for('download_executive_pdf') }}" class="btn btn-ocean-primary">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>Export Executive PDF (.pdf)
+                    </button>
+                </div>
+            </form>
+
+            <p class="small text-muted mt-3 mb-0">
+                <strong>Included:</strong> Forecast Excel includes a <strong>native Excel Line Chart</strong> &amp; weekly rollup;
+                Executive PDF is a print-ready 2-page A4 briefing combining network KPIs, model benchmarks, and your custom forecast.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: High-Resolution EDA Chart Downloads -->
+<div class="ocean-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="section-heading">High-Resolution EDA Visuals (150 DPI PNG)</h2>
+            <p class="page-subtitle mb-0">
+                Ready for project documentation, presentations &amp; management decks (saved in <code>reports/eda_charts/</code>)
+            </p>
+        </div>
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            {{ eda_charts | length }} Charts Ready
+        </span>
+    </div>
+
+    {% if eda_charts %}
+    <div class="row g-3">
+        {% for chart in eda_charts %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="p-3 rounded d-flex flex-column justify-content-between h-100"
+                 style="background-color: var(--background); border: 1px solid var(--border-soft);">
+                <div class="mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-image" style="color: var(--secondary);"></i>
+                        <span class="fw-semibold small" style="color: var(--primary);">{{ chart.title }}</span>
+                    </div>
+                    <div class="small text-muted">
+                        <code>{{ chart.filename }}</code> &middot; {{ chart.size_kb }} KB
+                    </div>
+                </div>
+                <a href="{{ url_for('download_eda_chart', filename=chart.filename) }}"
+                   class="btn btn-sm btn-ocean-secondary w-100">
+                    <i class="bi bi-download me-1"></i>Download PNG
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-4 text-center rounded small text-muted" style="background-color: var(--background);">
+        No EDA charts found yet. Run <code>python src/eda_analysis.py</code> to generate them.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

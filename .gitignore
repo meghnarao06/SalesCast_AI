@@ -1,0 +1,27 @@
+# Python & Virtual Environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# PyCharm & OS Files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large Raw & Intermediate Datasets (Too large for GitHub's 100 MB limit)
+data/raw/*.csv
+data/raw/*.zip
+!data/raw/holidays_events.csv
+data/processed/cleaned_sales_data.csv
+data/processed/train_features.csv
+
+# Runtime Databases, User Uploads & Generated Exports
+data/salescast.db
+data/uploads/
+reports/exports/
+
+# Local Environment Variables
+.env

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SalesCast AI{% endblock %} | Retail Forecasting</title>
+
+    <!-- Modern Typography (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Plotly.js for Interactive Ocean Breeze Charts -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <!-- Central Ocean Breeze Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-wrapper">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+        <div class="brand-box">
+            <div class="brand-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <p class="brand-title">SalesCast AI</p>
+                <p class="brand-subtitle">Retail Demand Forecasting</p>
+            </div>
+        </div>
+
+        <div class="sidebar-section-label">Overview</div>
+       <ul class="sidebar-nav">
+            <li>
+                <a href="{{ url_for('dashboard') }}"
+                   class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('data_upload') }}"
+                   class="sidebar-link {% if active_page == 'data_upload' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-cloud-arrow-up"></i> Data Upload
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('sales_analytics') }}"
+                   class="sidebar-link {% if active_page == 'sales_analytics' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-bar-chart-line"></i> Sales Analytics
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('forecasting') }}"
+                   class="sidebar-link {% if active_page == 'forecasting' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-cpu"></i> AI Forecasting
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('product_performance') }}"
+                   class="sidebar-link {% if active_page == 'product_performance' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-box-seam"></i> Product Performance
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('model_performance') }}"
+                   class="sidebar-link {% if active_page == 'model_performance' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-speedometer2"></i> Model Performance
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('reports') }}"
+                   class="sidebar-link {% if active_page == 'reports' %}active{% endif %}">
+                    <span class="sidebar-link-main">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Reports
+                    </span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Authenticated User Profile & Logout -->
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="text-truncate pe-2">
+                    <div class="fw-semibold text-white small text-truncate">
+                        <i class="bi bi-person-circle me-1" style="color: var(--tertiary);"></i>
+                        {{ session.get('user_name', 'User') }}
+                    </div>
+                    <div style="font-size: 0.72rem; color: rgba(255,255,255,0.65);" class="text-truncate">
+                        {{ session.get('user_email', '') }}
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}"
+               class="btn btn-sm w-100 text-white"
+               style="background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);">
+                <i class="bi bi-box-arrow-left me-1"></i> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Right Main Panel -->
+    <div class="main-content">
+        <header class="top-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-ocean-secondary d-lg-none" id="sidebarToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">{% block page_heading %}Dashboard{% endblock %}</h1>
+                    <p class="page-subtitle">{% block page_subtitle %}Retail sales intelligence &amp; AI forecasting{% endblock %}</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-pill">
+                    <span class="status-dot"></span>
+                    Signed in: {{ session.get('user_name', 'User') }}
+                </span>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Flash Notifications -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small mb-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const toggleBtn = document.getElementById("sidebarToggle");
+    const sidebar = document.getElementById("appSidebar");
+    if (toggleBtn && sidebar) {
+        toggleBtn.addEventListener("click", () => {
+            sidebar.classList.toggle("show");
+        });
+    }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

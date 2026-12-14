@@ -1,0 +1,98 @@
+[
+  {
+    "feature": "sales_lag_7",
+    "importance_pct": 35.02000045776367
+  },
+  {
+    "feature": "sales_lag_14",
+    "importance_pct": 32.0
+  },
+  {
+    "feature": "rolling_mean_7",
+    "importance_pct": 13.979999542236328
+  },
+  {
+    "feature": "sales_lag_28",
+    "importance_pct": 9.050000190734863
+  },
+  {
+    "feature": "sales_lag_1",
+    "importance_pct": 1.5299999713897705
+  },
+  {
+    "feature": "is_holiday",
+    "importance_pct": 0.8700000047683716
+  },
+  {
+    "feature": "is_national_holiday",
+    "importance_pct": 0.800000011920929
+  },
+  {
+    "feature": "is_month_start",
+    "importance_pct": 0.7099999785423279
+  },
+  {
+    "feature": "day_of_week",
+    "importance_pct": 0.699999988079071
+  },
+  {
+    "feature": "rolling_mean_28",
+    "importance_pct": 0.6800000071525574
+  },
+  {
+    "feature": "day",
+    "importance_pct": 0.4699999988079071
+  },
+  {
+    "feature": "store_nbr",
+    "importance_pct": 0.4699999988079071
+  },
+  {
+    "feature": "week_of_year",
+    "importance_pct": 0.4399999976158142
+  },
+  {
+    "feature": "onpromotion",
+    "importance_pct": 0.4399999976158142
+  },
+  {
+    "feature": "rolling_std_7",
+    "importance_pct": 0.38999998569488525
+  },
+  {
+    "feature": "is_weekend",
+    "importance_pct": 0.36000001430511475
+  },
+  {
+    "feature": "oil_price",
+    "importance_pct": 0.3199999928474426
+  },
+  {
+    "feature": "month",
+    "importance_pct": 0.3199999928474426
+  },
+  {
+    "feature": "is_month_end",
+    "importance_pct": 0.30000001192092896
+  },
+  {
+    "feature": "year",
+    "importance_pct": 0.25999999046325684
+  },
+  {
+    "feature": "is_payday",
+    "importance_pct": 0.23999999463558197
+  },
+  {
+    "feature": "cluster",
+    "importance_pct": 0.23000000417232513
+  },
+  {
+    "feature": "store_type",
+    "importance_pct": 0.20999999344348907
+  },
+  {
+    "feature": "family",
+    "importance_pct": 0.20000000298023224
+  }
+]

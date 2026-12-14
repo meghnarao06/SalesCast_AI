@@ -1,0 +1,333 @@
+/* =========================================================
+   SalesCast AI — Ocean Breeze Design System
+   Centralized colour palette & SaaS dashboard layout
+   ========================================================= */
+
+:root {
+    --primary: #0B3D91;        /* Rich royal/navy blue — sidebar & primary actions */
+    --secondary: #3BA7F2;      /* Bright sky blue — accents, links, secondary actions */
+    --tertiary: #7FE7D6;       /* Soft seafoam/aqua — highlights & active indicators */
+    --background: #E8F6FF;     /* Pale icy blue — main page canvas */
+    --card: #FFFFFF;           /* Crisp white — dashboard cards */
+    --text-dark: #0F172A;      /* Dark navy/slate — headings */
+    --text-body: #334155;      /* Slate grey — readable body text */
+    --text-muted: #64748B;     /* Muted slate — subtitles & captions */
+    --border-soft: #D4E8F7;    /* Subtle icy border for cards */
+    --sidebar-width: 255px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--text-body);
+    min-height: 100vh;
+}
+
+/* ---------- Layout Wrapper ---------- */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--primary);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1030;
+    padding: 1.5rem 1rem;
+    transition: transform 0.25s ease;
+}
+
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    margin-bottom: 1.25rem;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background-color: var(--secondary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.brand-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #FFFFFF;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--tertiary);
+    margin: 0;
+}
+
+.sidebar-section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0.5rem 0.75rem 0.35rem;
+    margin-top: 0.5rem;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.sidebar-nav li {
+    margin-bottom: 0.25rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-link-main {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(59, 167, 242, 0.22);
+    color: #FFFFFF;
+}
+
+.sidebar-link.active {
+    background-color: var(--secondary);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--tertiary);
+}
+
+.sidebar-link.upcoming {
+    opacity: 0.62;
+    cursor: default;
+}
+
+.badge-soon {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background-color: rgba(127, 231, 214, 0.18);
+    color: var(--tertiary);
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 1rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Main Area ---------- */
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.top-header {
+    background-color: var(--card);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 1rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.page-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+}
+
+.page-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.content-body {
+    padding: 1.75rem;
+    flex-grow: 1;
+}
+
+/* ---------- Ocean Breeze Cards & Buttons ---------- */
+.ocean-card {
+    background-color: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(11, 61, 145, 0.05);
+    padding: 1.25rem;
+}
+
+.row > [class*="col-"] > .ocean-card {
+    height: 100%;
+}
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    border-top: 3px solid var(--secondary);
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.kpi-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.kpi-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background-color: var(--background);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.section-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.25rem;
+}
+
+.chart-placeholder {
+    min-height: 270px;
+    border: 1.5px dashed var(--secondary);
+    border-radius: 8px;
+    background-color: #F6FBFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--text-muted);
+}
+
+.btn-ocean-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+    font-weight: 500;
+    border-radius: 7px;
+}
+
+.btn-ocean-primary:hover {
+    background-color: #082E6E;
+    border-color: #082E6E;
+    color: #FFFFFF;
+}
+
+.btn-ocean-secondary {
+    background-color: var(--secondary);
+    border-color: var(--secondary);
+    color: #FFFFFF;
+    font-weight: 500;
+    border-radius: 7px;
+}
+
+.btn-ocean-secondary:hover {
+    background-color: #2591DE;
+    border-color: #2591DE;
+    color: #FFFFFF;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    background-color: var(--background);
+    border: 1px solid var(--tertiary);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--tertiary);
+}
+
+/* ---------- Responsive Mobile Behavior ---------- */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}

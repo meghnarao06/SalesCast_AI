@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}AI Forecasting{% endblock %}
+{% block page_heading %}AI Demand Forecasting{% endblock %}
+{% block page_subtitle %}
+    Generate future sales predictions using your trained XGBoost Regressor &middot; INR (₹)
+{% endblock %}
+
+{% block content %}
+<!-- Forecast Control Panel -->
+<div class="ocean-card mb-4" style="border-top: 3px solid var(--primary);">
+    <form method="GET" action="{{ url_for('forecasting') }}" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="store_nbr" class="form-label small fw-semibold" style="color: var(--primary);">
+                Select Store
+            </label>
+            <select name="store_nbr" id="store_nbr" class="form-select">
+                {% for s in store_options %}
+                <option value="{{ s.store_nbr }}" {% if s.store_nbr == forecast.selection.store_nbr %}selected{% endif %}>
+                    {{ s.label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label for="family" class="form-label small fw-semibold" style="color: var(--primary);">
+                Product Category
+            </label>
+            <select name="family" id="family" class="form-select">
+                {% for fam in family_options %}
+                <option value="{{ fam }}" {% if fam == forecast.selection.family %}selected{% endif %}>
+                    {{ fam }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="horizon" class="form-label small fw-semibold" style="color: var(--primary);">
+                Forecast Horizon
+            </label>
+            <select name="horizon" id="horizon" class="form-select">
+                <option value="7" {% if forecast.selection.horizon_days == 7 %}selected{% endif %}>7 Days (1 Week)</option>
+                <option value="14" {% if forecast.selection.horizon_days == 14 %}selected{% endif %}>14 Days (2 Weeks)</option>
+                <option value="30" {% if forecast.selection.horizon_days == 30 %}selected{% endif %}>30 Days (1 Month)</option>
+                <option value="60" {% if forecast.selection.horizon_days == 60 %}selected{% endif %}>60 Days (2 Months)</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="promo_mode" class="form-label small fw-semibold" style="color: var(--primary);">
+                Promo Scenario
+            </label>
+            <select name="promo_mode" id="promo_mode" class="form-select">
+                <option value="normal" {% if forecast.selection.promo_mode == 'normal' %}selected{% endif %}>Normal Avg</option>
+                <option value="none" {% if forecast.selection.promo_mode == 'none' %}selected{% endif %}>No Promos</option>
+                <option value="boosted" {% if forecast.selection.promo_mode == 'boosted' %}selected{% endif %}>Boosted (+50%)</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-1 d-grid">
+            <button type="submit" class="btn btn-ocean-primary" title="Run AI Forecast">
+                <i class="bi bi-cpu me-1"></i>Run
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Row 1: 4 Forecast Summary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">{{ forecast.selection.horizon_days }}-Day Predicted Total</div>
+                <div class="kpi-value">{{ forecast.kpis.total_forecast_fmt }}</div>
+                <p class="kpi-note">{{ forecast.kpis.total_forecast_exact }}</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Avg Daily Forecast</div>
+                <div class="kpi-value" style="font-size: 1.45rem;">{{ forecast.kpis.avg_daily_fmt }}</div>
+                <p class="kpi-note">
+                    vs. {{ forecast.kpis.recent_28_avg_fmt }} recent 28d avg
+                    (<strong>{% if forecast.kpis.demand_change_pct >= 0 %}+{% endif %}{{ forecast.kpis.demand_change_pct }}%</strong>)
+                </p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-graph-up-arrow"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Peak Forecast Day</div>
+                <div class="kpi-value" style="font-size: 1.45rem;">{{ forecast.kpis.peak_value_fmt }}</div>
+                <p class="kpi-note">{{ forecast.kpis.peak_day }} &middot; {{ forecast.kpis.peak_date }}</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-calendar-event"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Segment Validation Error</div>
+                <div class="kpi-value" style="font-size: 1.45rem;">{{ forecast.kpis.local_accuracy_text }}</div>
+                <p class="kpi-note">Measured on last 31 unseen days</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Main Interactive Historical vs Predicted Chart -->
+<div class="ocean-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div>
+            <h2 class="section-heading">
+                Historical vs. AI Forecast — Store {{ forecast.selection.store_nbr }} ({{ forecast.selection.city }}) &middot; {{ forecast.selection.family }}
+            </h2>
+            <p class="page-subtitle">
+                Recursive XGBoost forecast ({{ forecast.selection.horizon_days }} days) &middot; Scenario: {{ forecast.selection.promo_label }}
+            </p>
+        </div>
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            XGBoost Live Engine
+        </span>
+    </div>
+    <div>{{ forecast.chart_html | safe }}</div>
+</div>
+
+<!-- Row 3: Business Recommendation + Weekly Rollup -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading"><i class="bi bi-lightbulb me-1" style="color: var(--secondary);"></i>Inventory &amp; Demand Takeaway</h2>
+            <p class="page-subtitle mb-3">Plain-English business meaning of this forecast</p>
+            <div class="p-3 rounded small" style="background-color: var(--background); color: var(--text-dark); line-height: 1.6;">
+                {{ forecast.business_summary }}
+            </div>
+            <p class="small text-muted mt-3 mb-0">
+                <strong>Model Note:</strong> Multi-day forecasts feed each predicted day back into lag features (7d, 14d, 28d). Shorter horizons (7–14 days) carry tighter confidence than 60-day horizons.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <h2 class="section-heading">Weekly Forecast Rollup</h2>
+            <p class="page-subtitle mb-3">Aggregated weekly demand totals for inventory ordering</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted">
+                            <th>Period</th>
+                            <th>Date Window</th>
+                            <th class="text-center">Days</th>
+                            <th class="text-end">Daily Avg</th>
+                            <th class="text-end">Weekly Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for wk in forecast.weekly_summary %}
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--primary);">{{ wk.week_label }}</td>
+                            <td>{{ wk.date_range }}</td>
+                            <td class="text-center">{{ wk.days }}</td>
+                            <td class="text-end">{{ wk.daily_avg_fmt }}</td>
+                            <td class="text-end fw-semibold" style="color: var(--primary);">{{ wk.exact_fmt }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 4: Day-by-Day Forecast Table -->
+<div class="ocean-card">
+    <h2 class="section-heading">Daily Forecast Schedule</h2>
+    <p class="page-subtitle mb-3">Day-by-day predicted sales compared against recent 28-day daily average</p>
+    <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="sticky-top bg-white">
+                <tr class="small text-muted">
+                    <th>Date</th>
+                    <th>Day of Week</th>
+                    <th>Calendar Signals</th>
+                    <th class="text-end">Predicted Sales (₹)</th>
+                    <th class="text-end">vs. 28-Day Avg</th>
+                </tr>
+            </thead>
+            <tbody class="small">
+                {% for row in forecast.daily_rows %}
+                <tr>
+                    <td class="fw-semibold" style="color: var(--primary);">{{ row.date_str }}</td>
+                    <td>{{ row.day_name }}</td>
+                    <td>
+                        {% if row.tags %}
+                            {% for tag in row.tags %}
+                            <span class="badge me-1" style="background-color: var(--background); color: var(--primary); border: 1px solid var(--tertiary);">
+                                {{ tag }}
+                            </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">Regular Day</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-semibold">{{ row.predicted_fmt }}</td>
+                    <td class="text-end">
+                        {% if row.vs_avg_pct >= 0 %}
+                            <span class="fw-semibold" style="color: #0F766E;">+{{ row.vs_avg_pct }}%</span>
+                        {% else %}
+                            <span class="text-muted">{{ row.vs_avg_pct }}%</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Analytics{% endblock %}
+{% block page_heading %}Sales Analytics Explorer{% endblock %}
+{% block page_subtitle %}
+    Interactive trends, seasonal demand patterns, store comparisons &amp; promotion effects &middot; INR (₹)
+{% endblock %}
+
+{% block content %}
+<!-- Filter Controls Bar -->
+<div class="ocean-card mb-4" style="border-top: 3px solid var(--primary);">
+    <form method="GET" action="{{ url_for('sales_analytics') }}" class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+            <label for="year" class="form-label small fw-semibold" style="color: var(--primary);">
+                Filter by Year
+            </label>
+            <select name="year" id="year" class="form-select">
+                <option value="all" {% if analytics.filters.year == 'all' %}selected{% endif %}>All Years (2013–2017)</option>
+                {% for y in analytics.options.years %}
+                <option value="{{ y }}" {% if analytics.filters.year == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label for="store_type" class="form-label small fw-semibold" style="color: var(--primary);">
+                Store Type
+            </label>
+            <select name="store_type" id="store_type" class="form-select">
+                <option value="all" {% if analytics.filters.store_type == 'all' %}selected{% endif %}>All Store Types (A–E)</option>
+                {% for st in analytics.options.store_types %}
+                <option value="{{ st }}" {% if analytics.filters.store_type == st %}selected{% endif %}>Type {{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label for="granularity" class="form-label small fw-semibold" style="color: var(--primary);">
+                Time-Series Granularity
+            </label>
+            <select name="granularity" id="granularity" class="form-select">
+                <option value="monthly" {% if analytics.filters.granularity == 'monthly' %}selected{% endif %}>Monthly Sales Trend</option>
+                <option value="weekly" {% if analytics.filters.granularity == 'weekly' %}selected{% endif %}>Weekly Sales Trend</option>
+                <option value="daily" {% if analytics.filters.granularity == 'daily' %}selected{% endif %}>Daily Sales Trend</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-ocean-primary">
+                <i class="bi bi-funnel me-1"></i>Apply
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Row 1: 4 Filtered KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Filtered Total Sales</div>
+                <div class="kpi-value">{{ analytics.kpis.total_sales_fmt }}</div>
+                <p class="kpi-note">{{ analytics.kpis.num_stores }} stores &middot; {{ analytics.kpis.num_days }} days</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Avg Daily Sales</div>
+                <div class="kpi-value">{{ analytics.kpis.avg_daily_fmt }}</div>
+                <p class="kpi-note">Mean network demand per trading day</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-calendar-check"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Top Performing Store</div>
+                <div class="kpi-value" style="font-size: 1.25rem;">{{ analytics.kpis.top_store_label }}</div>
+                <p class="kpi-note">Total: <strong>{{ analytics.kpis.top_store_sales_fmt }}</strong></p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-shop"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Promotion Sales Lift</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ analytics.kpis.promo_lift_text }}</div>
+                <p class="kpi-note">{{ analytics.kpis.promo_share_pct }}% of records had active promos</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-tags"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Main Switchable Daily / Weekly / Monthly Trend Chart -->
+<div class="ocean-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div>
+            <h2 class="section-heading text-capitalize">{{ analytics.filters.granularity }} Sales Trend</h2>
+            <p class="page-subtitle">
+                Interactive time-series view (Note: August 2017 includes records from Aug 1 to Aug 15)
+            </p>
+        </div>
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            Year: {{ analytics.filters.year | upper }} &middot; Type: {{ analytics.filters.store_type | upper }}
+        </span>
+    </div>
+    <div>{{ analytics.trend_chart | safe }}</div>
+</div>
+
+<!-- Row 3: Seasonal Pattern (Jan-Dec) + Promotion Impact -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <h2 class="section-heading">Seasonal Pattern by Month (Jan – Dec)</h2>
+            <p class="page-subtitle mb-2">Average daily sales per month (peak seasonal month highlighted in royal navy)</p>
+            <div>{{ analytics.seasonal_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Promotional Sales Impact</h2>
+            <p class="page-subtitle mb-2">Average category sales on non-promoted vs. promoted records</p>
+            <div>{{ analytics.promo_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 4: Store-Wise Analysis + Product Category Analysis -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 12 Stores by Sales Volume</h2>
+            <p class="page-subtitle mb-2">Store-wise comparison within your active filter</p>
+            <div>{{ analytics.store_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 10 Product Categories</h2>
+            <p class="page-subtitle mb-2">Highest-volume retail product families</p>
+            <div>{{ analytics.category_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 5: Store Breakdown Table -->
+<div class="ocean-card">
+    <h2 class="section-heading">Top 10 Store Leaderboard</h2>
+    <p class="page-subtitle mb-3">Detailed regional store contribution in INR (₹)</p>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Rank</th>
+                    <th>Store</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Type</th>
+                    <th class="text-end">Total Sales (₹)</th>
+                    <th class="text-end">Share of Selection</th>
+                </tr>
+            </thead>
+            <tbody class="small">
+                {% for s in analytics.store_table %}
+                <tr>
+                    <td class="fw-bold" style="color: var(--primary);">#{{ s.rank }}</td>
+                    <td class="fw-semibold" style="color: var(--primary);">Store {{ s.store_nbr }}</td>
+                    <td>{{ s.city }}</td>
+                    <td>{{ s.state }}</td>
+                    <td><span class="badge" style="background-color: var(--background); color: var(--primary);">{{ s.store_type }}</span></td>
+                    <td class="text-end fw-semibold">{{ s.sales_fmt }}</td>
+                    <td class="text-end">{{ s.share_pct }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Model Performance{% endblock %}
+{% block page_heading %}ML Model Performance &amp; Benchmarks{% endblock %}
+{% block page_subtitle %}
+    Chronological validation evaluation ({{ perf.kpis.val_start }} to {{ perf.kpis.val_end }} &middot; {{ perf.kpis.val_rows_fmt }} unseen rows)
+{% endblock %}
+
+{% block content %}
+<!-- Row 1: 4 Model Benchmark KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Champion Model</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ perf.kpis.best_model }}</div>
+                <p class="kpi-note">Selected automatically by lowest WAPE</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-trophy"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Validation WAPE</div>
+                <div class="kpi-value">{{ perf.kpis.best_wape }}%</div>
+                <p class="kpi-note"><strong>{{ perf.kpis.volume_accuracy_pct }}%</strong> volume accuracy</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-bullseye"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Error Drop vs. Baseline</div>
+                <div class="kpi-value">-{{ perf.kpis.wape_reduction_pct }}%</div>
+                <p class="kpi-note">Relative WAPE cut over Lag-7 Naive</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-arrow-down-right-circle"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Best MAE / RMSE</div>
+                <div class="kpi-value" style="font-size: 1.4rem;">{{ perf.kpis.best_mae_fmt }}</div>
+                <p class="kpi-note">RMSE: {{ perf.kpis.best_rmse_fmt }} &middot; {{ perf.kpis.val_days }} unseen days</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-speedometer2"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Model WAPE Comparison Chart + Feature Importance Chart -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Model Error Comparison (Validation WAPE %)</h2>
+            <p class="page-subtitle mb-2">Lower bar = higher retail forecasting accuracy (winner in royal navy)</p>
+            <div>{{ perf.wape_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 12 Feature Importances (XGBoost)</h2>
+            <p class="page-subtitle mb-2">Which historical and calendar signals influenced predictions most</p>
+            <div>{{ perf.feature_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Company-Wide Daily Actual vs Predicted Chart -->
+<div class="ocean-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div>
+            <h2 class="section-heading">Network-Wide Actual vs. Predicted Daily Sales (Validation Period)</h2>
+            <p class="page-subtitle">
+                Summed across all 54 stores &amp; 33 product families on strictly unseen dates ({{ perf.kpis.val_start }} to {{ perf.kpis.val_end }})
+            </p>
+        </div>
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            Chronological Split &middot; Zero Leakage
+        </span>
+    </div>
+    <div>{{ perf.daily_val_chart | safe }}</div>
+</div>
+
+<!-- Row 4: Full 4-Model Benchmark Table -->
+<div class="ocean-card mb-4">
+    <h2 class="section-heading">Detailed Model Evaluation Matrix</h2>
+    <p class="page-subtitle mb-3">All 4 models evaluated on identical features and strict chronological split</p>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Rank</th>
+                    <th>Model</th>
+                    <th class="text-end">MAE (₹)</th>
+                    <th class="text-end">RMSE (₹)</th>
+                    <th class="text-end">WAPE (%)</th>
+                    <th class="text-end">Volume Accuracy</th>
+                    <th class="text-end">MAPE (sales &ge; 1)</th>
+                    <th class="text-end">Train Time</th>
+                </tr>
+            </thead>
+            <tbody class="small">
+                {% for row in perf.models_table %}
+                <tr {% if row.is_best %}style="background-color: #F0F9FF;"{% endif %}>
+                    <td class="fw-bold" style="color: var(--primary);">#{{ row.rank }}</td>
+                    <td class="fw-semibold" style="color: var(--primary);">
+                        {{ row.model }}
+                        {% if row.is_best %}
+                        <span class="badge ms-1" style="background-color: var(--primary); color: #FFFFFF;">Best Model</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">{{ row.mae_fmt }}</td>
+                    <td class="text-end">{{ row.rmse_fmt }}</td>
+                    <td class="text-end fw-bold" style="color: var(--primary);">{{ row.wape_pct }}%</td>
+                    <td class="text-end">{{ row.accuracy_pct }}%</td>
+                    <td class="text-end text-muted">{{ row.mape_ge1_pct }}%</td>
+                    <td class="text-end">{{ row.train_seconds }}s</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Row 5: Top Category Accuracy Breakdown + Metric Definitions Guide -->
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <h2 class="section-heading">Validation Accuracy on Top 8 Product Categories</h2>
+            <p class="page-subtitle mb-3">31-day actual vs. predicted totals for highest-volume families</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted">
+                            <th>Product Family</th>
+                            <th class="text-end">Actual (31d)</th>
+                            <th class="text-end">Predicted (31d)</th>
+                            <th class="text-end">Category WAPE</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for cat in perf.category_accuracy %}
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--primary);">{{ cat.family }}</td>
+                            <td class="text-end">{{ cat.actual_fmt }}</td>
+                            <td class="text-end">{{ cat.predicted_fmt }}</td>
+                            <td class="text-end fw-semibold" style="color: #0F766E;">{{ cat.wape_pct }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Understanding the Metrics</h2>
+            <p class="page-subtitle mb-3">Why SalesCast AI prioritizes WAPE for retail forecasting</p>
+            <div class="d-flex flex-column gap-2 small">
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">WAPE (Primary Metric):</strong>
+                    Total absolute error divided by total actual sales. Ideal for retail because 31.3% of raw rows have zero sales (where standard MAPE divides by zero).
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">MAE (Mean Absolute Error):</strong>
+                    Average prediction miss per store-category-day in INR (₹). Directly interpretable for inventory planners.
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">RMSE (Root Mean Squared Error):</strong>
+                    Penalizes large forecasting spikes more heavily than small misses—crucial for catching holiday or weekend surges.
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">MAPE (sales &ge; 1):</strong>
+                    Average percentage error computed strictly on non-trivial rows (sales &ge; 1) to prevent infinite division errors.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

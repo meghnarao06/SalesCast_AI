@@ -1,0 +1,26 @@
+[
+  {
+    "MAE": 84.63,
+    "RMSE": 310.16,
+    "WAPE_pct": 17.92,
+    "MAPE_ge1_pct": 47.08,
+    "model": "Seasonal Naive (Lag-7)",
+    "train_seconds": 0.58
+  },
+  {
+    "MAE": 73.71,
+    "RMSE": 217.85,
+    "WAPE_pct": 15.61,
+    "MAPE_ge1_pct": 181.57,
+    "model": "Linear Regression",
+    "train_seconds": 3.56
+  },
+  {
+    "MAE": 59.63,
+    "RMSE": 212.0,
+    "WAPE_pct": 12.63,
+    "MAPE_ge1_pct": 36.66,
+    "model": "Random Forest Regressor",
+    "train_seconds": 33.25
+  }
+]

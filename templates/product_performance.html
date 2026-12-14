@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Product Performance{% endblock %}
+{% block page_heading %}Product Performance &amp; Demand Patterns{% endblock %}
+{% block page_subtitle %}
+    Top vs. low-performing categories, ABC inventory tiers &amp; category-level demand behavior &middot; INR (₹)
+{% endblock %}
+
+{% block content %}
+<!-- Row 1: 4 Product Portfolio KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Product Portfolio</div>
+                <div class="kpi-value">{{ prod.kpis.total_families }} Families</div>
+                <p class="kpi-note">
+                    Tier A: {{ prod.kpis.tier_a_count }} &middot; Tier B: {{ prod.kpis.tier_b_count }} &middot; Tier C: {{ prod.kpis.tier_c_count }}
+                </p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">#1 Best Performer</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ prod.kpis.top_family }}</div>
+                <p class="kpi-note">{{ prod.kpis.top_family_sales_fmt }} ({{ prod.kpis.top_family_share }}% share)</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-trophy"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Lowest Volume Family</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ prod.kpis.bottom_family }}</div>
+                <p class="kpi-note">Total historical sales: {{ prod.kpis.bottom_family_sales_fmt }}</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-arrow-down-circle"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Top-5 Concentration</div>
+                <div class="kpi-value">{{ prod.kpis.top5_share_pct }}%</div>
+                <p class="kpi-note">Share of total sales from top 5 categories</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-pie-chart"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Top 10 vs Bottom 10 Product Categories -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Top 10 Performing Categories</h2>
+            <p class="page-subtitle mb-2">Highest cumulative retail demand (primary stock priorities)</p>
+            <div>{{ prod.top10_chart | safe }}</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="ocean-card">
+            <h2 class="section-heading">Bottom 10 Low-Performing Categories</h2>
+            <p class="page-subtitle mb-2">Slow-moving &amp; niche categories (candidates for lean inventory)</p>
+            <div>{{ prod.bottom10_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Interactive Category Demand Pattern Inspector -->
+<div class="ocean-card mb-4" style="border-top: 3px solid var(--secondary);">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h2 class="section-heading">Category Demand Pattern Inspector</h2>
+            <p class="page-subtitle mb-0">
+                Inspect monthly growth trajectory and weekly shopping rhythm for any product family
+            </p>
+        </div>
+
+        <form method="GET" action="{{ url_for('product_performance') }}" class="d-flex gap-2 align-items-center">
+            <select name="family" class="form-select form-select-sm" style="min-width: 220px;">
+                {% for fam in prod.family_options %}
+                <option value="{{ fam }}" {% if fam == prod.selected.family %}selected{% endif %}>
+                    {{ fam }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-ocean-primary">
+                <i class="bi bi-search me-1"></i>Inspect
+            </button>
+        </form>
+    </div>
+
+    <!-- Selected Category Mini Stats Strip -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Rank &amp; Tier</div>
+                <div class="fw-bold" style="color: var(--primary);">#{{ prod.selected.rank }} &middot; {{ prod.selected.abc_tier }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Total Sales</div>
+                <div class="fw-bold" style="color: var(--primary);">{{ prod.selected.total_sales_fmt }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Avg Daily Network</div>
+                <div class="fw-bold" style="color: var(--primary);">{{ prod.selected.avg_daily_fmt }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Active Sales Rate</div>
+                <div class="fw-bold" style="color: var(--primary);">{{ prod.selected.active_rate_pct }}%</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Weekend Lift</div>
+                <div class="fw-bold" style="color: var(--primary);">
+                    {% if prod.selected.weekend_lift_pct >= 0 %}+{% endif %}{{ prod.selected.weekend_lift_pct }}%
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="p-2 rounded text-center" style="background-color: var(--background);">
+                <div class="small text-muted">Busiest Day</div>
+                <div class="fw-bold" style="color: var(--primary);">{{ prod.selected.peak_day }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected Category Charts -->
+    <div class="row g-3">
+        <div class="col-12 col-lg-7">
+            <div class="small fw-semibold mb-1" style="color: var(--primary);">
+                Monthly Sales Trend — {{ prod.selected.family }} (Jan 2013 – Jul 2017)
+            </div>
+            <div>{{ prod.selected_trend_chart | safe }}</div>
+        </div>
+        <div class="col-12 col-lg-5">
+            <div class="small fw-semibold mb-1" style="color: var(--primary);">
+                Day-of-Week Demand Rhythm — {{ prod.selected.family }}
+            </div>
+            <div>{{ prod.selected_weekday_chart | safe }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 4: Full 33-Category ABC Comparison Table -->
+<div class="ocean-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="section-heading">All 33 Product Categories — ABC Performance Matrix</h2>
+            <p class="page-subtitle mb-0">
+                Tier A = Top 80% cumulative sales &middot; Tier B = Next 15% &middot; Tier C = Bottom 5%
+            </p>
+        </div>
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            Click any category to inspect
+        </span>
+    </div>
+
+    <div class="table-responsive" style="max-height: 430px; overflow-y: auto;">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="sticky-top bg-white">
+                <tr class="small text-muted">
+                    <th>Rank</th>
+                    <th>Product Family</th>
+                    <th>ABC Tier</th>
+                    <th class="text-end">Total Sales (₹)</th>
+                    <th class="text-end">Revenue Share</th>
+                    <th class="text-end">Avg Daily (₹)</th>
+                    <th class="text-end">Active Days %</th>
+                    <th class="text-end">Promo Rate %</th>
+                    <th class="text-end">Weekend Lift</th>
+                </tr>
+            </thead>
+            <tbody class="small">
+                {% for c in prod.categories_table %}
+                <tr {% if c.family == prod.selected.family %}style="background-color: #F0F9FF;"{% endif %}>
+                    <td class="fw-bold" style="color: var(--primary);">#{{ c.rank }}</td>
+                    <td>
+                        <a href="{{ url_for('product_performance', family=c.family) }}"
+                           class="fw-semibold text-decoration-none"
+                           style="color: var(--primary);">
+                            {{ c.family }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if c.abc_tier == 'Tier A' %}
+                            <span class="badge" style="background-color: var(--primary); color: #FFFFFF;">Tier A</span>
+                        {% elif c.abc_tier == 'Tier B' %}
+                            <span class="badge" style="background-color: var(--secondary); color: #FFFFFF;">Tier B</span>
+                        {% else %}
+                            <span class="badge" style="background-color: var(--background); color: var(--primary); border: 1px solid var(--border-soft);">Tier C</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-semibold">{{ c.total_sales_fmt }}</td>
+                    <td class="text-end">{{ c.share_pct }}%</td>
+                    <td class="text-end">{{ c.avg_daily_fmt }}</td>
+                    <td class="text-end">{{ c.active_rate_pct }}%</td>
+                    <td class="text-end">{{ c.promo_rate_pct }}%</td>
+                    <td class="text-end">
+                        {% if c.weekend_lift_pct >= 0 %}
+                            <span class="fw-semibold" style="color: #0F766E;">+{{ c.weekend_lift_pct }}%</span>
+                        {% else %}
+                            <span class="text-muted">{{ c.weekend_lift_pct }}%</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

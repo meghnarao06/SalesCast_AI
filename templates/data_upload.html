@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Data Upload{% endblock %}
+{% block page_heading %}Retail Data Upload &amp; Validator{% endblock %}
+{% block page_subtitle %}
+    Upload CSV or Excel (.xlsx) retail sales files, run automated data health checks &amp; preview trends &middot; INR (₹)
+{% endblock %}
+
+{% block content %}
+<!-- Row 1: Upload Form + Schema Guidelines -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card" style="border-top: 3px solid var(--primary);">
+            <h2 class="section-heading">Upload Retail Sales Dataset</h2>
+            <p class="page-subtitle mb-3">
+                Accepted formats: <strong>.csv</strong> and <strong>.xlsx</strong> (Maximum file size: 25 MB)
+            </p>
+
+            <form method="POST" action="{{ url_for('data_upload') }}" enctype="multipart/form-data">
+                <div class="p-4 rounded text-center mb-3"
+                     style="background-color: #F6FBFF; border: 1.5px dashed var(--secondary);">
+                    <i class="bi bi-cloud-arrow-up fs-1 mb-2 d-block" style="color: var(--secondary);"></i>
+                    <label for="dataset_file" class="form-label fw-semibold d-block mb-2" style="color: var(--primary);">
+                        Select a CSV or Excel (.xlsx) sales file
+                    </label>
+                    <input class="form-control mx-auto" type="file" id="dataset_file" name="dataset_file"
+                           accept=".csv,.xlsx" style="max-width: 420px;" required>
+                    <div class="small text-muted mt-2">
+                        Uploads are validated and stored separately — your main 3M-row benchmark dataset stays untouched.
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <a href="{{ url_for('download_sample_template') }}" class="btn btn-sm btn-ocean-secondary">
+                        <i class="bi bi-download me-1"></i>Download Sample CSV Template
+                    </a>
+                    <button type="submit" class="btn btn-ocean-primary px-4">
+                        <i class="bi bi-shield-check me-1"></i>Upload &amp; Validate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card" style="border-top: 3px solid var(--secondary);">
+            <h2 class="section-heading">Expected Dataset Schema</h2>
+            <p class="page-subtitle mb-3">Minimum columns needed for validation &amp; analytics</p>
+
+            <div class="d-flex flex-column gap-2 small">
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">date</strong>
+                    <span class="badge ms-1" style="background-color: var(--primary);">Required</span>
+                    <div class="text-muted">Transaction or daily date (e.g., <code>2026-01-15</code>)</div>
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">sales</strong>
+                    <span class="badge ms-1" style="background-color: var(--primary);">Required</span>
+                    <div class="text-muted">Numeric sales revenue or volume (no ₹/$ text symbols)</div>
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">store_nbr &amp; family</strong>
+                    <span class="badge ms-1" style="background-color: var(--secondary);">Optional</span>
+                    <div class="text-muted">Store ID and product category for store/category counts</div>
+                </div>
+                <div class="p-2 rounded" style="background-color: var(--background);">
+                    <strong style="color: var(--primary);">onpromotion</strong>
+                    <span class="badge ms-1" style="background-color: var(--secondary);">Optional</span>
+                    <div class="text-muted">Number of items on promotion for promotional analysis</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if report %}
+<!-- Uploaded Dataset Inspection Section -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="h5 fw-bold mb-0" style="color: var(--primary);">
+            <i class="bi bi-file-earmark-check me-1" style="color: var(--secondary);"></i>
+            Inspection Results: {{ report.file_info.original_filename }}
+        </h2>
+        <p class="small text-muted mb-0">
+            File size: {{ report.file_info.file_size_kb }} KB &middot; Date span: {{ report.file_info.date_range }}
+        </p>
+    </div>
+    <span class="status-pill">
+        <span class="status-dot"></span>
+        Quality: {{ report.file_info.quality_status }}
+    </span>
+</div>
+
+<!-- Row 2: 4 Uploaded File KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Rows &amp; Columns</div>
+                <div class="kpi-value">{{ report.file_info.row_count_fmt }}</div>
+                <p class="kpi-note">{{ report.file_info.col_count }} columns &middot; {{ report.file_info.file_size_kb }} KB</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-table"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Uploaded Total Sales</div>
+                <div class="kpi-value">{{ report.file_info.total_sales_fmt }}</div>
+                <p class="kpi-note">Avg daily: {{ report.file_info.avg_daily_fmt }}</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Date Coverage</div>
+                <div class="kpi-value" style="font-size: 1.35rem;">{{ report.file_info.unique_dates }} Days</div>
+                <p class="kpi-note">{{ report.file_info.date_range }}</p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-calendar-range"></i></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="ocean-card kpi-card d-flex justify-content-between align-items-start">
+            <div>
+                <div class="kpi-label">Detected Dimensions</div>
+                <div class="kpi-value" style="font-size: 1.3rem;">
+                    {% if report.file_info.num_stores %}
+                        {{ report.file_info.num_stores }} Store(s)
+                    {% else %}
+                        Aggregated
+                    {% endif %}
+                </div>
+                <p class="kpi-note">
+                    {% if report.file_info.num_families %}
+                        {{ report.file_info.num_families }} product categories found
+                    {% else %}
+                        No category column detected
+                    {% endif %}
+                </p>
+            </div>
+            <div class="kpi-icon-badge"><i class="bi bi-diagram-3"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Validation Checklist + Instant Trend Chart -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Automated Validation Checklist</h2>
+            <p class="page-subtitle mb-3">Data health checks executed on upload</p>
+            <div class="d-flex flex-column gap-2 small">
+                {% for chk in report.checks %}
+                <div class="p-2 rounded d-flex align-items-start gap-2" style="background-color: var(--background);">
+                    {% if chk.status == 'pass' %}
+                        <i class="bi bi-check-circle-fill mt-1" style="color: #0F766E;"></i>
+                    {% else %}
+                        <i class="bi bi-exclamation-triangle-fill mt-1 text-warning"></i>
+                    {% endif %}
+                    <div>
+                        <div class="fw-semibold" style="color: var(--primary);">{{ chk.label }}</div>
+                        <div class="text-muted">{{ chk.detail }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <h2 class="section-heading">Uploaded Sales Trend Preview</h2>
+            <p class="page-subtitle mb-2">Daily aggregated sales from {{ report.file_info.original_filename }}</p>
+            {% if report.trend_chart_html %}
+                <div>{{ report.trend_chart_html | safe }}</div>
+            {% else %}
+                <p class="small text-muted mb-0">No valid date-sales pairs available to plot.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Row 4: Column Schema + Data Preview (First 15 Rows) -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="ocean-card">
+            <h2 class="section-heading">Column Schema Summary</h2>
+            <p class="page-subtitle mb-3">Detected types, missing counts &amp; cardinality</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr class="small text-muted">
+                            <th>Column</th>
+                            <th>Type</th>
+                            <th class="text-end">Missing</th>
+                            <th class="text-end">Unique</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for col in report.schema_rows %}
+                        <tr>
+                            <td class="fw-semibold" style="color: var(--primary);">{{ col.column }}</td>
+                            <td><code>{{ col.dtype }}</code></td>
+                            <td class="text-end">{{ col.missing_count }} ({{ col.missing_pct }}%)</td>
+                            <td class="text-end">{{ col.unique_values }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="ocean-card">
+            <h2 class="section-heading">Data Preview (First 15 Rows)</h2>
+            <p class="page-subtitle mb-3">Verify values and formatting directly from your file</p>
+            <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="sticky-top bg-white">
+                        <tr class="small text-muted">
+                            {% for col_name in report.preview_columns %}
+                            <th>{{ col_name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        {% for row in report.preview_rows %}
+                        <tr>
+                            {% for cell in row %}
+                            <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Row 5: Upload History Table (Stored in SQLite) -->
+<div class="ocean-card">
+    <h2 class="section-heading">Recent Validated Uploads</h2>
+    <p class="page-subtitle mb-3">History stored in SQLite (<code>data/salescast.db</code>) — click Inspect to re-open any dataset</p>
+
+    {% if upload_history %}
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead>
+                <tr class="small text-muted">
+                    <th>Filename</th>
+                    <th>Size</th>
+                    <th class="text-end">Rows &times; Cols</th>
+                    <th>Date Range</th>
+                    <th class="text-end">Total Sales (₹)</th>
+                    <th>Quality</th>
+                    <th>Uploaded At</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody class="small">
+                {% for item in upload_history %}
+                <tr>
+                    <td class="fw-semibold" style="color: var(--primary);">{{ item.original_filename }}</td>
+                    <td>{{ item.file_size_kb }} KB</td>
+                    <td class="text-end">{{ "{:,}".format(item.row_count) }} &times; {{ item.col_count }}</td>
+                    <td>{{ item.date_range }}</td>
+                    <td class="text-end fw-semibold">{{ item.total_sales_fmt }}</td>
+                    <td>
+                        <span class="badge" style="background-color: var(--background); color: var(--primary); border: 1px solid var(--tertiary);">
+                            {{ item.quality_status }}
+                        </span>
+                    </td>
+                    <td class="text-muted">{{ item.uploaded_at }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('inspect_upload', upload_id=item.id) }}" class="btn btn-sm btn-ocean-secondary py-0 px-2">
+                            Inspect
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center rounded small text-muted" style="background-color: var(--background);">
+        No files uploaded yet. Click <strong>Download Sample CSV Template</strong> above and upload it to test the validator!
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
