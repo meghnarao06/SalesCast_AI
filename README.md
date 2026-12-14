@@ -3,7 +3,7 @@
 **SalesCast AI** is a full-stack retail analytics and demand-forecasting web application built with **Python, Flask, XGBoost, Scikit-learn, Plotly, and SQLite**. Designed with a clean **Ocean Breeze** SaaS interface and localized to **Indian Rupee (₹ / Crores & Lakhs)** formatting, it transforms over 3 million historical retail records into interactive analytics, recursive multi-day demand forecasts, and downloadable Excel/PDF business reports.
 
 ---
-
+**Live Demo:** https://salescast-ai-i8as.onrender.com
 ## Key Features (8 Modules)
 
 1. **User Authentication (`/login`, `/register`, `/logout`)** — SQLite-backed accounts with Werkzeug password hashing, signed session cookies, and `@login_required` route protection.
