@@ -16,23 +16,6 @@
 8. **Reports & Business Exports (`/reports`)** — Export a 4-sheet Ocean Breeze–styled Excel workbook (OpenPyXL), a custom AI Forecast Excel file with a native Excel Line Chart, a 2-page A4 Executive PDF briefing, and 6 high-DPI EDA PNG charts.
 
 ---
----
-
-## Visual Showcase
-
-### Executive Dashboard (`₹` / Crores & Lakhs)
-![Executive Dashboard](screenshots/dashboard.png)
-
-### Live AI Demand Forecasting (XGBoost)
-![AI Demand Forecasting](screenshots/forecasting.png)
-
-### Product Performance & ABC Tiers
-![Product Performance](screenshots/product_performance.png)
-
-### ML Model Benchmarks & Feature Importance
-![Model Performance](screenshots/model_performance.png)
-
-## Dataset & Machine Learning Pipeline
 
 * **Source Dataset:** Kaggle *Store Sales — Time Series Forecasting* (Corporación Favorita) — `3,000,888` rows spanning `2013-01-01` to `2017-08-15` across `54` stores (`22` cities, `16` states) and `33` product families.
 * **Leak-Free Feature Engineering:** `24` predictive features including calendar/payday indicators, national/regional/local holiday flags, forward-filled oil prices, past sales lags (`1, 7, 14, 28` days), and strictly shifted rolling statistics (`7-day` mean/std, `28-day` mean).
