@@ -16,6 +16,21 @@
 8. **Reports & Business Exports (`/reports`)** — Export a 4-sheet Ocean Breeze–styled Excel workbook (OpenPyXL), a custom AI Forecast Excel file with a native Excel Line Chart, a 2-page A4 Executive PDF briefing, and 6 high-DPI EDA PNG charts.
 
 ---
+---
+
+## Visual Showcase
+
+### Executive Dashboard (`₹` / Crores & Lakhs)
+![Executive Dashboard](screenshots/dashboard.png)
+
+### Live AI Demand Forecasting (XGBoost)
+![AI Demand Forecasting](screenshots/forecasting.png)
+
+### Product Performance & ABC Tiers
+![Product Performance](screenshots/product_performance.png)
+
+### ML Model Benchmarks & Feature Importance
+![Model Performance](screenshots/model_performance.png)
 
 ## Dataset & Machine Learning Pipeline
 
